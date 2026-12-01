@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Euro Challenge Research Desk</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Fira+Code:wght@400;500;600&display=swap">
+<style>
+/* Layout: a consulting team's briefing book. A light header names the client and engagement,
+   a sticky tab strip moves between five working pages, each page is ruled rows rather than boxed cards. */
+:root{
+  color-scheme: light;
+  --paper:#F5FAF6;
+  --surface:#FFFFFF;
+  --ink:#10243E;
+  --muted:#4A5F6C;
+  --green:#0E6B4A;
+  --green-deep:#0A4B36;
+  --green-wash:#E1F1E7;
+  --teal:#1A7F8E;
+  --gold:#E3A90F;
+  --gold-wash:#FCF3D6;
+  --line:#CBDDD2;
+  --font: "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif;
+  --mono: "Fira Code", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.55}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--paper)}
+.wrap{max-width:1080px;margin:0 auto;padding-block:28px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{text-wrap:balance;line-height:1.15;margin:0}
+h1{font-size:clamp(1.9rem,5vw,3rem);font-weight:800;letter-spacing:-.02em;color:var(--green-deep)}
+h2{font-size:1.45rem;font-weight:800;letter-spacing:-.01em}
+h3{font-size:1.05rem;font-weight:700}
+p{margin:0}
+a{color:var(--green);font-weight:600;text-underline-offset:3px}
+a:hover{color:var(--green-deep)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px;border-radius:4px}
+.eyebrow{font-family:var(--mono);font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;color:var(--teal);font-weight:600}
+.lede{max-width:62ch;color:var(--muted);font-size:1.05rem}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+
+header.top{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:28px;align-items:end;padding-bottom:24px}
+header.top .head{display:flex;flex-direction:column;gap:12px}
+.engagement{background:var(--green);color:#fff;border-radius:6px;padding:18px 20px;display:flex;flex-direction:column;gap:10px}
+.engagement .eyebrow{color:#BFE6D2}
+.engagement dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;font-size:.95rem}
+.engagement dt{font-family:var(--mono);font-size:.75rem;text-transform:uppercase;letter-spacing:.08em;color:#BFE6D2;padding-top:3px}
+.engagement dd{margin:0;font-weight:700}
+.engagement a{color:#fff}
+
+nav.tabs{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--paper);border-block:2px solid var(--ink);display:flex;gap:4px;overflow-x:auto;padding:8px 0}
+nav.tabs a{flex:none;text-decoration:none;color:var(--ink);font-weight:700;font-size:.95rem;padding:8px 14px;border-radius:999px}
+nav.tabs a:hover{background:var(--green-wash)}
+nav.tabs a[aria-current="page"]{background:var(--green);color:#fff}
+
+section.page{padding-top:32px;display:flex;flex-direction:column;gap:28px}
+.pagehead{display:flex;flex-direction:column;gap:8px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px}
+.two > *{min-width:0}
+.block{display:flex;flex-direction:column;gap:14px}
+.rule{border-top:1px solid var(--line);padding-top:16px}
+
+/* countdown strip */
+.dates{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:2px solid var(--ink);border-radius:6px;background:var(--surface);overflow:hidden}
+.dates > div{padding:16px 18px;display:flex;flex-direction:column;gap:4px;border-left:1px solid var(--line)}
+.dates > div:first-child{border-left:0}
+.dates .n{font-family:var(--mono);font-size:1.9rem;font-weight:600;color:var(--green-deep);line-height:1.1}
+.dates .what{font-weight:700}
+.dates .when{color:var(--muted);font-size:.9rem}
+
+ol.parts{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+ol.parts li{display:grid;grid-template-columns:3.2rem minmax(0,1fr);gap:8px 16px;padding:16px 0;border-top:1px solid var(--line)}
+ol.parts .num{font-family:var(--mono);font-size:1.6rem;font-weight:600;color:var(--gold);line-height:1}
+ol.parts p{color:var(--muted)}
+.facts{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:0}
+.facts dt,.facts dd{padding:10px 0;border-top:1px solid var(--line);margin:0}
+.facts dt{font-family:var(--mono);font-size:.78rem;text-transform:uppercase;letter-spacing:.08em;color:var(--teal);padding-right:18px;padding-top:13px}
+.note{background:var(--gold-wash);border-left:4px solid var(--gold);padding:14px 16px;border-radius:0 6px 6px 0}
+.note strong{color:var(--green-deep)}
+
+/* focus page */
+.topics{display:flex;flex-direction:column}
+.topics label{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;padding:12px 10px;border-top:1px solid var(--line);cursor:pointer;border-radius:4px}
+.topics label:hover{background:var(--green-wash)}
+.topics input{accent-color:var(--green);width:18px;height:18px;margin-top:3px}
+.topics .t{font-weight:700}
+.topics .l{grid-column:2;color:var(--muted);font-size:.9rem}
+.topics label:has(input:checked){background:var(--green-wash)}
+.topics label:has(input:checked) .t{color:var(--green-deep)}
+select,button{font:inherit}
+select{width:100%;padding:10px 12px;border:2px solid var(--ink);border-radius:6px;background:var(--surface);color:var(--ink);font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid var(--green);background:var(--surface);color:var(--green-deep);border-radius:999px;padding:5px 12px;font-weight:600;font-size:.88rem;cursor:pointer}
+.chip:hover,.chip[aria-pressed="true"]{background:var(--green);color:#fff}
+.briefout{background:var(--surface);border:2px solid var(--ink);border-radius:6px;padding:22px;display:flex;flex-direction:column;gap:18px}
+.briefout .q{font-size:1.2rem;font-weight:700;line-height:1.35;color:var(--green-deep)}
+.briefout ul{margin:0;padding-left:1.1rem;display:flex;flex-direction:column;gap:6px}
+.strings{display:flex;flex-direction:column;gap:10px}
+.string{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:center;border-top:1px solid var(--line);padding-top:10px}
+.string .where{grid-column:1/-1;font-family:var(--mono);font-size:.74rem;text-transform:uppercase;letter-spacing:.08em;color:var(--teal);font-weight:600}
+.string code{font-family:var(--mono);font-size:.86rem;background:var(--green-wash);padding:8px 10px;border-radius:4px;overflow-wrap:anywhere;user-select:all}
+.btn{border:2px solid var(--ink);background:var(--surface);color:var(--ink);border-radius:6px;padding:7px 12px;font-weight:700;font-size:.85rem;cursor:pointer}
+.btn:hover{background:var(--ink);color:#fff}
+.btn.primary{background:var(--green);border-color:var(--green);color:#fff}
+.btn.primary:hover{background:var(--green-deep);border-color:var(--green-deep)}
+
+/* sources */
+.filters{display:flex;flex-direction:column;gap:10px}
+.filters .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.filters .lab{font-family:var(--mono);font-size:.75rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);width:5.5rem}
+.srclist{display:flex;flex-direction:column}
+.src{display:grid;grid-template-columns:minmax(0,15rem) minmax(0,1fr);gap:6px 24px;padding:14px 0;border-top:1px solid var(--line)}
+.src .name{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.src .name a{font-size:1.02rem}
+.src p{color:var(--muted)}
+.pill{font-family:var(--mono);font-size:.7rem;text-transform:uppercase;letter-spacing:.06em;font-weight:600;padding:2px 8px;border-radius:999px;border:1.5px solid currentColor}
+.pill.library{color:var(--green-deep);background:var(--green-wash)}
+.pill.official{color:var(--ink)}
+.pill.analysis{color:var(--teal)}
+.pill.contest{color:#7A5A00;background:var(--gold-wash)}
+.count{color:var(--muted);font-size:.9rem}
+
+/* planner */
+.bar{display:flex;height:34px;border:2px solid var(--ink);border-radius:6px;overflow:hidden;background:var(--surface)}
+.bar span{display:block;height:100%}
+.seg{display:grid;grid-template-columns:14px minmax(0,1fr) 4.2rem;gap:6px 12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.seg .sw{width:14px;height:14px;border-radius:3px}
+.seg label{font-weight:600}
+.seg input[type=range]{grid-column:2/4;width:100%;accent-color:var(--green)}
+.seg output{font-family:var(--mono);text-align:right;font-weight:600}
+.total{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.total .big{font-family:var(--mono);font-size:1.7rem;font-weight:600}
+.state{font-weight:700;padding:3px 10px;border-radius:999px;font-size:.88rem}
+.state.ok{background:var(--green-wash);color:var(--green-deep)}
+.state.off{background:var(--gold-wash);color:#7A5A00}
+.checks{display:flex;flex-direction:column}
+.checks h3{padding:14px 0 6px}
+.checks label{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;padding:9px 0;border-top:1px solid var(--line);cursor:pointer}
+.checks input{accent-color:var(--green);width:18px;height:18px;margin-top:3px}
+.checks input:checked + span{color:var(--muted);text-decoration:line-through}
+.progress{height:10px;background:var(--green-wash);border-radius:999px;overflow:hidden}
+.progress span{display:block;height:100%;background:var(--green);width:0;transition:width .25s}
+@media (prefers-reduced-motion:reduce){.progress span{transition:none}}
+
+/* drill */
+.drill{background:var(--surface);border:2px solid var(--ink);border-radius:6px;padding:22px;display:flex;flex-direction:column;gap:16px}
+.drill .qq{font-size:1.3rem;font-weight:700;line-height:1.3;min-height:3.4em;color:var(--green-deep)}
+.drill .meta{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.clock{font-family:var(--mono);font-size:1.3rem;font-weight:600}
+details{border-top:1px solid var(--line);padding:10px 0}
+summary{font-weight:700;cursor:pointer}
+details p{color:var(--muted);padding-top:6px;max-width:65ch}
+ul.plain{margin:0;padding-left:1.1rem;display:flex;flex-direction:column;gap:6px}
+footer{margin-top:40px;border-top:2px solid var(--ink);padding-top:14px;color:var(--muted);font-size:.88rem;max-width:75ch}
+
+@media (max-width:760px){
+  header.top,.two{grid-template-columns:minmax(0,1fr)}
+  .dates{grid-template-columns:minmax(0,1fr)}
+  .dates > div{border-left:0;border-top:1px solid var(--line)}
+  .dates > div:first-child{border-top:0}
+  .src{grid-template-columns:minmax(0,1fr)}
+  .filters .lab{width:100%}
+  .facts{grid-template-columns:minmax(0,1fr)}
+  .facts dd{border-top:0;padding-top:0}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="head">
+      <span class="eyebrow">Introduction to Business · Grades 9–10</span>
+      <h1>Euro Challenge 2027 Research Desk</h1>
+      <p class="lede">Your team is the consulting firm. A euro area country is the client. Research its economy, diagnose one challenge, and pitch a policy to a panel of judges.</p>
+    </div>
+    <aside class="engagement" aria-label="Your engagement">
+      <span class="eyebrow">Engagement on file</span>
+      <dl>
+        <dt>Client</dt><dd id="eng-country">Not chosen yet</dd>
+        <dt>Challenge</dt><dd id="eng-topic">Not chosen yet</dd>
+        <dt>Pitch</dt><dd class="mono">15:00 + 10:00 Q&amp;A</dd>
+      </dl>
+      <a href="#focus">Choose your focus</a>
+    </aside>
+  </header>
+
+  <nav class="tabs" aria-label="Sections">
+    <a href="#brief">The brief</a>
+    <a href="#focus">Choose your focus</a>
+    <a href="#sources">Find sources</a>
+    <a href="#pitch">Plan the pitch</a>
+    <a href="#drill">Q&amp;A drill</a>
+  </nav>
+
+  <!-- BRIEF -->
+  <section class="page" id="page-brief">
+    <div class="pagehead">
+      <h2>The brief</h2>
+      <p class="lede">What the competition asks for, when things are due, and the rules that cost teams points.</p>
+    </div>
+
+    <div class="dates" id="dates"></div>
+
+    <div class="two">
+      <div class="block">
+        <h3>The three-part challenge task</h3>
+        <ol class="parts">
+          <li><span class="num">1</span><div><strong>Describe the euro area economy right now.</strong><p>Cover trends in GDP growth, unemployment and inflation, plus a short account of what the European Central Bank (ECB) is currently doing with monetary policy.</p></div></li>
+          <li><span class="num">2</span><div><strong>Pick one challenge and one country.</strong><p>Choose one of five challenges facing the euro area and use one member country to show what that challenge looks like in practice.</p></div></li>
+          <li><span class="num">3</span><div><strong>Recommend a policy.</strong><p>Propose a policy or policies for that country and explain how sharing a single currency affects your recommendation.</p></div></li>
+        </ol>
+        <p class="note"><strong>AI policy from the competition guide:</strong> your policy recommendations must be ideas your team generated, not ideas generated by AI software. If you use AI for research, cite the sources just as you would with any other research tool.</p>
+      </div>
+
+      <div class="block">
+        <h3>Facts to keep straight</h3>
+        <dl class="facts">
+          <dt>Team</dt><dd>3 to 5 presenters from grades 9 and 10, plus up to 2 registered alternates. Up to two teams per school, each with a different country or challenge.</dd>
+          <dt>Format</dt><dd>15-minute presentation, then 10 minutes of judges' questions. Every team member must speak, and all are scored on taking part in Q&amp;A.</dd>
+          <dt>Identity</dt><dd>You present under a team number. Never name or show your school to the judges.</dd>
+          <dt>Advisor</dt><dd>Your faculty advisor cannot help with setup, speak to judges, or signal you in the room. A violation costs the team 10 points.</dd>
+          <dt>Devices</dt><dd>No phones or other communication devices in the waiting room or presentation room.</dd>
+          <dt>Dress</dt><dd>Standard business attire. No sneakers, jeans, hats or sunglasses.</dd>
+          <dt>Path</dt><dd>Regional preliminary round, then the best 25 teams nationally go to the semi-finals in New York City, and 5 reach the final. The top two teams win a tour of Washington, D.C.</dd>
+        </dl>
+      </div>
+    </div>
+
+    <div class="block rule">
+      <h3>How judges score</h3>
+      <div class="two">
+        <ul class="plain">
+          <li>Knowledge of the current economic situation in the euro area and your country, and of the consequences of adopting the euro</li>
+          <li>Your policy recommendation: creativity, feasibility, and how well you justify that it addresses the challenge</li>
+          <li>Responses to judges' questions</li>
+        </ul>
+        <ul class="plain">
+          <li>Depth of research and analysis</li>
+          <li>Quality of presentation</li>
+          <li>Teamwork and cooperation</li>
+        </ul>
+      </div>
+      <p>Official rubrics, past winning presentations and topic videos: <a href="https://www.euro-challenge.org/challenge-sheets/" target="_blank" rel="noopener">Euro Challenge resources</a> · <a href="https://www.euro-challenge.org/video-gallery" target="_blank" rel="noopener">video gallery</a></p>
+    </div>
+  </section>
+
+  <!-- FOCUS -->
+  <section class="page" id="page-focus" hidden>
+    <div class="pagehead">
+      <h2>Choose your focus</h2>
+      <p class="lede">Pick a challenge and a client country. The desk builds a research question, guiding questions for each part of the task, and searches you can copy into the library databases.</p>
+    </div>
+    <div class="two">
+      <div class="block">
+        <h3>1. Challenge</h3>
+        <div class="topics" id="topics" role="radiogroup" aria-label="Challenge"></div>
+        <h3 style="padding-top:10px">2. Client country</h3>
+        <select id="country" aria-label="Country"></select>
+        <p class="count">All 21 euro area countries are eligible. The choice of country and challenge is your team's to make.</p>
+      </div>
+      <div class="briefout" id="briefout" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <!-- SOURCES -->
+  <section class="page" id="page-sources" hidden>
+    <div class="pagehead">
+      <h2>Find sources</h2>
+      <p class="lede">Judges score depth of research. Mix official data, expert analysis and current news, and note the date on every number you use.</p>
+    </div>
+    <p class="note"><strong>Library databases</strong> open from the <a href="https://gulliverschools.libguides.com/az/databases" target="_blank" rel="noopener">A-Z Databases page</a>. Start there so you are signed in through the school. Log every source in NoodleTools as you go.</p>
+    <div class="filters">
+      <div class="row"><span class="lab">Task part</span><div class="chips" id="f-part"></div></div>
+      <div class="row"><span class="lab">Kind</span><div class="chips" id="f-type"></div></div>
+    </div>
+    <p class="count" id="src-count"></p>
+    <div class="srclist" id="srclist"></div>
+
+    <div class="block rule">
+      <h3>Before a source goes on a slide</h3>
+      <div class="two">
+        <ul class="plain">
+          <li><strong>Date.</strong> The task says "current." Is this the latest release? Economic data is revised often.</li>
+          <li><strong>Origin.</strong> If a chart came from Statista or a news story, follow it back to the original publisher and cite that.</li>
+          <li><strong>Scope.</strong> Is the figure for the euro area (21 countries), the whole EU (27), or one country? They are not interchangeable.</li>
+        </ul>
+        <ul class="plain">
+          <li><strong>Perspective.</strong> Think tanks, banks and governments each have a point of view. Who published this and what do they want?</li>
+          <li><strong>Agreement.</strong> Can you find the same number in a second source? If two sources disagree, find out why.</li>
+          <li><strong>AI answers.</strong> A chatbot is not a source. Use it to find leads, then read and cite the real document.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- PITCH -->
+  <section class="page" id="page-pitch" hidden>
+    <div class="pagehead">
+      <h2>Plan the pitch</h2>
+      <p class="lede">Budget your 15 minutes, then track what is ready. Your checklist is saved in this browser only.</p>
+    </div>
+    <div class="two">
+      <div class="block">
+        <h3>Time budget</h3>
+        <div class="bar" id="bar" aria-hidden="true"></div>
+        <div id="segs"></div>
+        <div class="total">
+          <span><span class="big mono" id="tot">15:00</span> <span class="count">of 15:00</span></span>
+          <span class="state ok" id="tot-state">On time</span>
+        </div>
+        <p class="count">The starting split is a suggestion, not a competition rule. All three parts of the task must be covered.</p>
+        <button class="btn" id="reset-time" type="button">Reset to suggested split</button>
+      </div>
+      <div class="block">
+        <h3>Readiness check</h3>
+        <div class="progress" aria-hidden="true"><span id="prog"></span></div>
+        <p class="count" id="prog-text"></p>
+        <div class="checks" id="checks"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DRILL -->
+  <section class="page" id="page-drill" hidden>
+    <div class="pagehead">
+      <h2>Q&amp;A drill</h2>
+      <p class="lede">Judges ask three kinds of questions. Draw one, give a teammate 60 seconds to answer out loud, then rotate so everyone speaks.</p>
+    </div>
+    <p class="note"><strong>Practice only.</strong> These are practice questions, not the judges' actual questions. Phones and other devices are prohibited in the waiting room and presentation room, so this desk stays closed on competition day.</p>
+    <div class="two">
+      <div class="drill">
+        <div class="chips" id="drill-cats"></div>
+        <p class="qq" id="drill-q">Pick a question type and draw your first question.</p>
+        <div class="meta">
+          <button class="btn primary" id="draw" type="button">Draw a question</button>
+          <button class="btn" id="timer" type="button">Start 60 seconds</button>
+          <span class="clock" id="clock">1:00</span>
+        </div>
+      </div>
+      <div class="block">
+        <h3>Concepts judges expect you to know</h3>
+        <div id="glossary"></div>
+      </div>
+    </div>
+  </section>
+
+  <footer>This research guide was built with AI assistance from the Euro Challenge 2027 Competition Guide. It points you to sources and does not supply data or policy recommendations. Cite the sources you actually read, not this page. Nothing you enter here is collected or shared; your selections stay in this browser. If anything here differs from the official guide, the guide wins. Preliminary round dates are posted on the <a href="https://www.euro-challenge.org/usa-dates-copy" target="_blank" rel="noopener">Euro Challenge dates page</a>. Ask your faculty advisor about registration and forms.</footer>
+</div>
+
+<script>
+(function(){
+"use strict";
+var store={get:function(k,d){try{var v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},set:function(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+var $=function(id){return document.getElementById(id)};
+var AZ="https://gulliverschools.libguides.com/az/databases";
+
+/* ---------- data ---------- */
+var COUNTRIES=[["Austria",1999],["Belgium",1999],["Bulgaria",2026],["Croatia",2023],["Cyprus",2008],["Estonia",2011],["Finland",1999],["France",1999],["Germany",1999],["Greece",2001],["Ireland",1999],["Italy",1999],["Latvia",2014],["Lithuania",2015],["Luxembourg",1999],["Malta",2008],["Netherlands",1999],["Portugal",1999],["Slovakia",2009],["Slovenia",2007],["Spain",1999]];
+
+var TOPICS=[
+ {id:"supply",name:"Navigating Supply Shocks",lens:"When energy, materials or shipping suddenly cost more or stop arriving.",
+  rq:"How have supply shocks affected the economy of {c}, and what should {c} do about it?",
+  q:["Which supply shocks have hit {c} hardest in recent years, and through which industries?","How dependent is {c} on imported energy, parts or raw materials, and from where?","How did prices, production and jobs in {c} change when supply was disrupted?","What have the government and businesses in {c} already done in response?"],
+  kw:['"supply chain"','"energy prices"','"trade disruption"'],stat:"energy import dependency",web:"supply chain resilience energy security",starters:["Germany","Netherlands","Lithuania","Italy"]},
+ {id:"climate",name:"Climate Change and Going Green",lens:"The cost of climate damage and the cost of switching to a low-carbon economy.",
+  rq:"How are climate change and the green transition affecting the economy of {c}, and what should {c} do about it?",
+  q:["Where does {c} get its energy today, and how is that mix changing?","Which industries and regions in {c} gain from the green transition, and which lose?","What climate risks (heat, drought, floods, sea level) threaten {c}'s economy?","How is {c} doing against EU emissions targets, and who is paying for the transition?"],
+  kw:['"green transition"','"renewable energy"','"carbon emissions"'],stat:"renewable energy share",web:"climate targets renewable energy emissions",starters:["Spain","Germany","Netherlands","Greece"]},
+ {id:"growth",name:"Boosting Growth, Competitiveness, and Prosperity",lens:"Why some economies grow faster, and how firms stay competitive worldwide.",
+  rq:"How do growth and competitiveness in {c} compare with its peers, and what should {c} do about it?",
+  q:["How does {c}'s growth and productivity compare with the euro area average and with the United States?","Which industries drive {c}'s economy, and how competitive are they globally?","What makes it hard to start, fund or grow a business in {c}?","How much do businesses and government in {c} invest in research, skills and infrastructure?"],
+  kw:["competitiveness","productivity",'"economic growth"'],stat:"labor productivity",web:"competitiveness productivity investment",starters:["Italy","Germany","France","Ireland"]},
+ {id:"ai",name:"AI and the Labor Market",lens:"How artificial intelligence changes which jobs exist and which skills pay.",
+  rq:"How is AI changing the labor market in {c}, and what should {c} do about it?",
+  q:["Which jobs and industries in {c} are most exposed to AI, and which could grow because of it?","How quickly are businesses in {c} adopting AI compared with other countries?","Do workers in {c} have the digital skills employers now need? Who is being left out?","How do EU rules on AI shape what companies and the government in {c} can do?"],
+  kw:['"artificial intelligence"','"labor market"',"automation"],stat:"AI adoption by enterprises",web:"artificial intelligence jobs skills",starters:["Ireland","Estonia","France","Germany"]},
+ {id:"demo",name:"Demographics and an Aging Population",lens:"Fewer workers supporting more retirees, and what that does to budgets and business.",
+  rq:"How is an aging population affecting the economy of {c}, and what should {c} do about it?",
+  q:["How fast is {c}'s population aging, and what do birth rates and migration look like?","What is happening to the size of the workforce, and where are employers short of workers?","How much does {c} spend on pensions and health care, and how is that projected to change?","How have employers and the government in {c} responded so far?"],
+  kw:['"aging population"',"pensions",'"labor shortage"'],stat:"old-age dependency ratio",web:"ageing population pensions workforce",starters:["Italy","Greece","Portugal","Germany"]}
+];
+
+var SOURCES=[
+ {n:"Gale Business: Insights",t:"library",p:[1,2,3],d:"Country overviews, industry reports and company profiles. Open your country's profile first for a plain-language summary of its economy, then look up its major industries.",u:AZ,l:"Open from A-Z Databases"},
+ {n:"Statista",t:"library",p:[1,2],d:"Ready-made charts and statistics on almost any economic topic. Every chart lists where the data came from. Follow that link and cite the original source.",u:AZ,l:"Open from A-Z Databases"},
+ {n:"Nexis Uni",t:"library",p:[1,2,3],d:"Current news and business reporting from around the world. Use it for what happened in your country in the last year and for how people reacted to policy proposals. Limit results by date.",u:AZ,l:"Open from A-Z Databases"},
+ {n:"Eurostat",t:"official",p:[1,2],d:"The EU's statistics office. The definitive source for GDP growth, unemployment and inflation for the euro area and every member country, measured the same way so you can compare.",u:"https://ec.europa.eu/eurostat"},
+ {n:"European Central Bank",t:"official",p:[1,3],d:"Interest rate decisions, press conferences and plain-language explainers on monetary policy. Go here for what the ECB is doing now and why.",u:"https://www.ecb.europa.eu"},
+ {n:"European Commission economic forecasts",t:"official",p:[1,2],d:"Published several times a year with a short forecast page for every member country: growth, inflation, jobs and government budget.",u:"https://economy-finance.ec.europa.eu/economic-forecast-and-surveys/economic-forecasts_en"},
+ {n:"IMF country pages",t:"official",p:[1,2,3],d:"Each country has a yearly check-up called an Article IV report. It describes the country's main economic problems and what the IMF advises. Cite it if you use it. Your recommendation must still be your team's own.",u:"https://www.imf.org/en/Countries"},
+ {n:"OECD",t:"official",p:[2,3],d:"Economic surveys and data comparing wealthy economies on productivity, skills, pensions, taxes and more. Strong for seeing what policies other countries have tried.",u:"https://www.oecd.org"},
+ {n:"World Bank Open Data",t:"official",p:[1,2],d:"Long-run indicators for every country with simple charts. Useful when you need a 20-year trend line.",u:"https://data.worldbank.org"},
+ {n:"EU country profiles",t:"official",p:[2,3],d:"Basic facts on each member country and its place in the EU, including when it joined and adopted the euro.",u:"https://european-union.europa.eu/principles-countries-history/eu-countries_en"},
+ {n:"European Environment Agency",t:"official",p:[2,3],topic:"climate",d:"Emissions, energy and climate-risk data by country. The main official source for the green transition topic.",u:"https://www.eea.europa.eu"},
+ {n:"Eurofound",t:"official",p:[2,3],topic:"ai demo",d:"EU agency that studies work and living conditions. Reports on job quality, digital change at work and older workers.",u:"https://www.eurofound.europa.eu"},
+ {n:"Draghi report on EU competitiveness",t:"analysis",p:[2,3],topic:"growth supply ai",d:"A 2024 report to the European Commission on why Europe's growth has lagged and what to do about it. Widely cited in policy debates.",u:"https://commission.europa.eu/topics/eu-competitiveness/draghi-report_en"},
+ {n:"Bruegel",t:"analysis",p:[2,3],d:"A Brussels think tank that publishes readable analysis of European economic policy. Treat it as expert opinion and note the author's argument.",u:"https://www.bruegel.org"},
+ {n:"Your country's central bank and statistics office",t:"official",p:[2,3],d:"Every euro area country has both, usually with an English version of the site. Search the country name plus 'central bank' or 'national statistics office'. Its embassy in Washington is another good source.",u:null},
+ {n:"Euro Challenge resources",t:"contest",p:[1,2,3],d:"Scoring rubrics, instructional videos on each part of the task, and country information from the competition organizers.",u:"https://www.euro-challenge.org/challenge-sheets/"},
+ {n:"Past final-round presentations",t:"contest",p:[3],d:"Watch winning teams to see how they structured 15 minutes and handled questions. Learn from the structure and delivery. Do not reuse their policy ideas.",u:"https://www.euro-challenge.org/video-gallery"}
+];
+var TYPE_LABEL={library:"Library database",official:"Official data",analysis:"Expert analysis",contest:"Competition"};
+
+var QUESTIONS={
+ "Follow-up on your pitch":["What is the biggest risk if your policy does not work as planned?","Who in {c} would oppose your policy, and how would you answer them?","How would {c} pay for what you are proposing?","What evidence shows a policy like yours has worked somewhere else?","How long would it take to see results, and how would you measure them?","Which number in your presentation are you least sure about, and why?","Why did you choose {c} to illustrate this challenge instead of another country?"],
+ "The euro and the euro area":["Why can't {c} simply lower its own interest rates to deal with this problem?","What did {c} give up by adopting the euro, and what did it gain?","How can one ECB interest rate suit economies as different as Germany and Greece?","Could {c} weaken its currency to boost exports? Why or why not?","How do EU budget rules limit what {c}'s government can spend?","How does the euro help a business in {c} sell to customers in other member countries?","What is the ECB's main goal, and how does it try to reach it?"],
+ "Basic economic concepts":["What is the difference between monetary policy and fiscal policy?","What does GDP measure, and what does it leave out?","Why do central banks aim for low inflation instead of zero inflation?","What is the difference between a supply shock and a demand shock?","What is productivity, and why does it matter for wages?","If a government borrows more to fund your policy, what could happen as a result?","How can unemployment be low while employers still say they cannot find workers?"]
+};
+
+var GLOSSARY=[
+ ["Euro area (eurozone)","The EU member countries that use the euro as their currency. As of 2026 there are 21. It is smaller than the EU, which has 27 members."],
+ ["GDP growth","The percentage change in the total value of goods and services an economy produces, usually reported per quarter or per year and adjusted for inflation."],
+ ["Inflation","The rate at which prices rise overall. In Europe it is measured with the Harmonised Index of Consumer Prices (HICP) so countries can be compared."],
+ ["Unemployment rate","The share of people in the labor force who do not have a job and are actively looking for one."],
+ ["Monetary policy","Decisions by a central bank, mainly about interest rates, that affect how much it costs to borrow. In the euro area the ECB sets one policy for all members."],
+ ["Fiscal policy","A government's choices about taxing and spending. Each euro area country sets its own, within shared EU budget rules."],
+ ["Single currency trade-off","A euro member cannot set its own interest rates or let its currency fall in value to help its exporters. In return it gets stable exchange with its neighbors, lower transaction costs and a larger market."],
+ ["Supply shock","A sudden change in the cost or availability of something the economy needs, such as energy. It pushes prices up and output down at the same time."],
+ ["Productivity","How much output is produced per worker or per hour worked. Rising productivity is the main source of rising living standards."],
+ ["Competitiveness","How well a country's businesses can sell goods and services against rivals from other countries, based on cost, quality and innovation."]
+];
+
+var SEGMENTS=[
+ {id:"open",name:"Opening and roadmap",min:1,color:"var(--gold)"},
+ {id:"p1",name:"Part 1: euro area snapshot and the ECB",min:4,color:"var(--green)"},
+ {id:"p2",name:"Part 2: the challenge in your country",min:4.5,color:"var(--teal)"},
+ {id:"p3",name:"Part 3: your policy and the single currency",min:4.5,color:"var(--ink)"},
+ {id:"close",name:"Closing",min:1,color:"var(--green-deep)"}
+];
+
+var CHECKS=[
+ ["Research",[
+  ["r1","Our GDP growth, unemployment and inflation figures come from Eurostat, the ECB or the European Commission, and each has a date"],
+  ["r2","We can explain the ECB's most recent interest rate decision in one sentence"],
+  ["r3","Our country evidence uses at least three kinds of sources: official data, expert analysis and current news"],
+  ["r4","Every chart on our slides names its original source and date"],
+  ["r5","All sources are logged in NoodleTools"]]],
+ ["Policy",[
+  ["p1","The policy idea is our own, and we can explain how we arrived at it"],
+  ["p2","We can say who pays, who benefits and who would object"],
+  ["p3","We explain how the single currency shapes or limits our policy"],
+  ["p4","Any AI use in our research is cited"]]],
+ ["Delivery",[
+  ["d1","Every team member speaks in the presentation and has a Q&A topic they own"],
+  ["d2","A full run-through finishes at or under 15:00"],
+  ["d3","Our school name appears nowhere on the slides or in the script"],
+  ["d4","Slides are ready to send three days before our preliminary round"],
+  ["d5","Everyone has business attire ready"]]]
+];
+
+/* ---------- tabs ---------- */
+var PAGES=["brief","focus","sources","pitch","drill"];
+function showPage(){
+  var h=(location.hash||"").replace("#","");
+  if(PAGES.indexOf(h)<0)h="brief";
+  PAGES.forEach(function(p){$("page-"+p).hidden=(p!==h)});
+  var links=document.querySelectorAll("nav.tabs a");
+  for(var i=0;i<links.length;i++){
+    if(links[i].getAttribute("href")==="#"+h)links[i].setAttribute("aria-current","page");
+    else links[i].removeAttribute("aria-current");
+  }
+}
+window.addEventListener("hashchange",function(){showPage();window.scrollTo(0,0)});
+
+/* ---------- dates ---------- */
+function daysTo(y,m,d){
+  var now=new Date();var a=Date.UTC(now.getFullYear(),now.getMonth(),now.getDate());
+  return Math.round((Date.UTC(y,m-1,d)-a)/864e5);
+}
+function dateCell(n,what,when){return '<div><span class="n">'+n+'</span><span class="what">'+what+'</span><span class="when">'+when+'</span></div>'}
+function renderDates(){
+  var a=daysTo(2027,2,24),b=daysTo(2027,4,19);
+  var fmt=function(x){return x>0?x+" days":(x===0?"Today":"Passed")};
+  $("dates").innerHTML=
+   dateCell(fmt(a),"Registration deadline","February 24, 2027: final team names, country and challenge, and media release forms")+
+   dateCell("3 days before","Slides due","Email your slides three days before your regional preliminary round. Round dates are posted on the Euro Challenge site.")+
+   dateCell(fmt(b),"Semi-finals and final","April 19, 2027 in New York City");
+}
+
+/* ---------- focus ---------- */
+var state={topic:store.get("ec.topic",null),country:store.get("ec.country","")};
+function topicById(id){for(var i=0;i<TOPICS.length;i++)if(TOPICS[i].id===id)return TOPICS[i];return null}
+function euroYear(c){for(var i=0;i<COUNTRIES.length;i++)if(COUNTRIES[i][0]===c)return COUNTRIES[i][1];return null}
+function fill(s,c){return s.replace(/\{c\}/g,c||"your country")}
+
+function renderTopics(){
+  $("topics").innerHTML=TOPICS.map(function(t){
+    return '<label><input type="radio" name="topic" id="topic-'+t.id+'" value="'+t.id+'"'+(state.topic===t.id?" checked":"")+'><span class="t">'+t.name+'</span><span class="l">'+t.lens+'</span></label>';
+  }).join("");
+  $("topics").addEventListener("change",function(e){state.topic=e.target.value;store.set("ec.topic",state.topic);renderFocus()});
+  $("country").innerHTML='<option value="">Select a euro area country</option>'+COUNTRIES.map(function(c){return '<option'+(state.country===c[0]?" selected":"")+'>'+c[0]+'</option>'}).join("");
+  $("country").addEventListener("change",function(e){state.country=e.target.value;store.set("ec.country",state.country);renderFocus()});
+}
+function stringRow(where,text){
+  return '<div class="string"><span class="where">'+where+'</span><code>'+text.replace(/&/g,"&amp;").replace(/</g,"&lt;")+'</code><button class="btn copy" type="button" data-copy="'+text.replace(/&/g,"&amp;").replace(/"/g,"&quot;")+'">Copy</button></div>';
+}
+function renderFocus(){
+  var t=topicById(state.topic),c=state.country;
+  $("eng-country").textContent=c||"Not chosen yet";
+  $("eng-topic").textContent=t?t.name:"Not chosen yet";
+  var out=$("briefout");
+  if(!t){
+    out.innerHTML='<span class="eyebrow">Research brief</span><p class="q">Choose a challenge to build your brief.</p><p>You will get a research question, guiding questions for each part of the task, and searches written for Nexis Uni, Statista, Gale Business: Insights and the open web.</p><p class="count">Example: pick "Demographics and an Aging Population" and Italy to see how a brief looks.</p>';
+    return;
+  }
+  var cc=c||"your country",yr=euroYear(c);
+  var h='<span class="eyebrow">Starter question · rewrite it in your team\'s own words</span><p class="q">'+fill(t.rq,c)+'</p>';
+  if(yr)h+='<p class="count">'+c+' has used the euro since <span class="mono">'+yr+'</span>.'+(yr>=2023?" It adopted the euro recently, so look for evidence of what changed before and after.":"")+'</p>';
+  h+='<div class="block"><h3>Part 2: investigate the challenge</h3><ul>'+t.q.map(function(q){return "<li>"+fill(q,c)+"</li>"}).join("")+'</ul></div>';
+  h+='<div class="block"><h3>Part 3: test your own policy idea</h3><ul><li>What exactly would change, and who would carry it out: '+cc+'\'s government, the EU, or businesses?</li><li>What would it cost, and where would the money come from under EU budget rules?</li><li>Since '+cc+' cannot set its own interest rates or exchange rate, what tools are left to use?</li><li>Has a similar policy been tried elsewhere? What happened?</li></ul><p class="count">The desk gives you questions, not answers. The recommendation has to be your team\'s own idea.</p></div>';
+  h+='<div class="block"><h3>Searches to copy</h3><div class="strings">'+
+     stringRow("Nexis Uni · news, last 12 months",cc+" AND ("+t.kw.join(" OR ")+") AND (economy OR policy)")+
+     stringRow("Statista",cc+" "+t.stat)+
+     stringRow("Gale Business: Insights · open the country overview first",cc+" "+t.kw[0].replace(/"/g,""))+
+     stringRow("Web · EU official sources",cc+" "+t.web+" site:europa.eu")+
+     stringRow("Web · IMF yearly country report",cc+" Article IV site:imf.org")+
+     '</div></div>';
+  out.innerHTML=h;
+}
+document.addEventListener("click",function(e){
+  var b=e.target.closest(".copy");if(!b)return;
+  var text=b.getAttribute("data-copy");
+  var done=function(){b.textContent="Copied";setTimeout(function(){b.textContent="Copy"},1400)};
+  var fallback=function(){var code=b.parentNode.querySelector("code");var r=document.createRange();r.selectNodeContents(code);var s=window.getSelection();s.removeAllRanges();s.addRange(r);b.textContent="Selected";setTimeout(function(){b.textContent="Copy"},1800)};
+  try{navigator.clipboard.writeText(text).then(done,fallback)}catch(err){fallback()}
+});
+
+/* ---------- sources ---------- */
+var filt={part:0,type:"all"};
+function chipRow(el,items,cur,cb){
+  el.innerHTML=items.map(function(i){return '<button class="chip" type="button" data-v="'+i[0]+'" aria-pressed="'+(String(i[0])===String(cur))+'">'+i[1]+'</button>'}).join("");
+  el.onclick=function(e){var b=e.target.closest("button");if(!b)return;cb(b.getAttribute("data-v"))};
+}
+function renderSources(){
+  chipRow($("f-part"),[[0,"All parts"],[1,"1 · Euro area economy"],[2,"2 · Country and challenge"],[3,"3 · Policy"]],filt.part,function(v){filt.part=+v;renderSources()});
+  chipRow($("f-type"),[["all","All kinds"],["library","Library databases"],["official","Official data"],["analysis","Expert analysis"],["contest","Competition"]],filt.type,function(v){filt.type=v;renderSources()});
+  var list=SOURCES.filter(function(s){
+    if(filt.part&&s.p.indexOf(filt.part)<0)return false;
+    if(filt.type!=="all"&&s.t!==filt.type)return false;
+    if(s.topic&&state.topic&&s.topic.indexOf(state.topic)<0)return false;
+    return true;
+  });
+  var t=topicById(state.topic);
+  $("src-count").textContent=list.length+" sources"+(t?" · tuned for "+t.name:"");
+  $("srclist").innerHTML=list.map(function(s){
+    var name=s.u?'<a href="'+s.u+'" target="_blank" rel="noopener">'+s.n+'</a>':'<strong>'+s.n+'</strong>';
+    return '<div class="src"><div class="name">'+name+'<span class="pill '+s.t+'">'+TYPE_LABEL[s.t]+'</span></div><p>'+s.d+(s.l?' <a href="'+s.u+'" target="_blank" rel="noopener">'+s.l+'</a>':'')+'</p></div>';
+  }).join("")||'<p class="count">No sources match those filters. Clear one to see more.</p>';
+}
+
+/* ---------- planner ---------- */
+var mins=store.get("ec.mins",null);
+if(!mins||typeof mins!=="object")mins={};
+function mmss(m){var s=Math.round(m*60);return Math.floor(s/60)+":"+("0"+(s%60)).slice(-2)}
+function renderSegs(){
+  $("segs").innerHTML=SEGMENTS.map(function(s){
+    var v=(typeof mins[s.id]==="number")?mins[s.id]:s.min;
+    return '<div class="seg"><span class="sw" style="background:'+s.color+'"></span><label for="seg-'+s.id+'">'+s.name+'</label><output id="out-'+s.id+'">'+mmss(v)+'</output><input type="range" id="seg-'+s.id+'" data-id="'+s.id+'" min="0.5" max="8" step="0.5" value="'+v+'"></div>';
+  }).join("");
+  updateBar();
+}
+function updateBar(){
+  var tot=0,vals=SEGMENTS.map(function(s){var v=+$("seg-"+s.id).value;mins[s.id]=v;$("out-"+s.id).textContent=mmss(v);tot+=v;return v});
+  var denom=Math.max(tot,15);
+  $("bar").innerHTML=SEGMENTS.map(function(s,i){return '<span style="width:'+(vals[i]/denom*100)+'%;background:'+s.color+'"></span>'}).join("");
+  $("tot").textContent=mmss(tot);
+  var st=$("tot-state"),diff=tot-15;
+  if(diff===0){st.textContent="On time";st.className="state ok"}
+  else if(diff>0){st.textContent=mmss(diff)+" over";st.className="state off"}
+  else{st.textContent=mmss(-diff)+" unused";st.className="state off"}
+  store.set("ec.mins",mins);
+}
+$("segs").addEventListener("input",updateBar);
+$("reset-time").addEventListener("click",function(){mins={};renderSegs()});
+
+var done=store.get("ec.done",{});
+if(!done||typeof done!=="object")done={};
+function renderChecks(){
+  $("checks").innerHTML=CHECKS.map(function(g){
+    return "<h3>"+g[0]+"</h3>"+g[1].map(function(c){return '<label><input type="checkbox" id="chk-'+c[0]+'" data-id="'+c[0]+'"'+(done[c[0]]?" checked":"")+'><span>'+c[1]+'</span></label>'}).join("");
+  }).join("");
+  updateProg();
+}
+function updateProg(){
+  var n=0,tot=0;CHECKS.forEach(function(g){g[1].forEach(function(c){tot++;if(done[c[0]])n++})});
+  $("prog").style.width=(n/tot*100)+"%";
+  $("prog-text").textContent=n+" of "+tot+" ready";
+}
+$("checks").addEventListener("change",function(e){done[e.target.getAttribute("data-id")]=e.target.checked;store.set("ec.done",done);updateProg()});
+
+/* ---------- drill ---------- */
+var cats=Object.keys(QUESTIONS),cat=cats[0],lastQ="",tick=null,left=60;
+function renderCats(){chipRow($("drill-cats"),cats.map(function(c){return [c,c]}),cat,function(v){cat=v;renderCats();draw()})}
+function draw(){
+  var pool=QUESTIONS[cat],q;
+  do{q=pool[Math.floor(Math.random()*pool.length)]}while(q===lastQ&&pool.length>1);
+  lastQ=q;$("drill-q").textContent=fill(q,state.country);
+  stopTimer();
+}
+function stopTimer(){if(tick){clearInterval(tick);tick=null}left=60;$("clock").textContent="1:00";$("timer").textContent="Start 60 seconds"}
+$("draw").addEventListener("click",draw);
+$("timer").addEventListener("click",function(){
+  if(tick){stopTimer();return}
+  $("timer").textContent="Stop";
+  tick=setInterval(function(){left--;$("clock").textContent="0:"+("0"+left).slice(-2);if(left<=0){clearInterval(tick);tick=null;$("clock").textContent="Time";$("timer").textContent="Start 60 seconds";left=60}},1000);
+});
+$("glossary").innerHTML=GLOSSARY.map(function(g){return "<details><summary>"+g[0]+"</summary><p>"+g[1]+"</p></details>"}).join("");
+
+/* ---------- boot ---------- */
+renderDates();renderTopics();renderFocus();renderSources();renderSegs();renderChecks();renderCats();showPage();
+window.addEventListener("hashchange",function(){renderSources()});
+})();
+</script>
+</body>
+</html>
