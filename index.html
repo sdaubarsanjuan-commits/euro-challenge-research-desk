@@ -54,7 +54,10 @@ nav.tabs a{flex:none;text-decoration:none;color:var(--ink);font-weight:700;font-
 nav.tabs a:hover{background:var(--green-wash)}
 nav.tabs a[aria-current="page"]{background:var(--green);color:#fff}
 
-section.page{padding-top:32px;display:flex;flex-direction:column;gap:28px}
+section.page{padding-top:32px;display:flex;flex-direction:column;gap:28px;scroll-margin-top:72px}
+section.page + section.page{margin-top:48px;border-top:2px solid var(--ink)}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 .pagehead{display:flex;flex-direction:column;gap:8px}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px}
 .two > *{min-width:0}
@@ -194,7 +197,7 @@ footer{margin-top:40px;border-top:2px solid var(--ink);padding-top:14px;color:va
   </nav>
 
   <!-- BRIEF -->
-  <section class="page" id="page-brief">
+  <section class="page" id="brief">
     <div class="pagehead">
       <h2>The brief</h2>
       <p class="lede">What the competition asks for, when things are due, and the rules that cost teams points.</p>
@@ -246,7 +249,7 @@ footer{margin-top:40px;border-top:2px solid var(--ink);padding-top:14px;color:va
   </section>
 
   <!-- FOCUS -->
-  <section class="page" id="page-focus" hidden>
+  <section class="page" id="focus">
     <div class="pagehead">
       <h2>Choose your focus</h2>
       <p class="lede">Pick a challenge and a client country. The desk builds a research question, guiding questions for each part of the task, and searches you can copy into the library databases.</p>
@@ -264,7 +267,7 @@ footer{margin-top:40px;border-top:2px solid var(--ink);padding-top:14px;color:va
   </section>
 
   <!-- SOURCES -->
-  <section class="page" id="page-sources" hidden>
+  <section class="page" id="sources">
     <div class="pagehead">
       <h2>Find sources</h2>
       <p class="lede">Judges score depth of research. Mix official data, expert analysis and current news, and note the date on every number you use.</p>
@@ -295,7 +298,7 @@ footer{margin-top:40px;border-top:2px solid var(--ink);padding-top:14px;color:va
   </section>
 
   <!-- PITCH -->
-  <section class="page" id="page-pitch" hidden>
+  <section class="page" id="pitch">
     <div class="pagehead">
       <h2>Plan the pitch</h2>
       <p class="lede">Budget your 15 minutes, then track what is ready. Your checklist is saved in this browser only.</p>
@@ -322,7 +325,7 @@ footer{margin-top:40px;border-top:2px solid var(--ink);padding-top:14px;color:va
   </section>
 
   <!-- DRILL -->
-  <section class="page" id="page-drill" hidden>
+  <section class="page" id="drill">
     <div class="pagehead">
       <h2>Q&amp;A drill</h2>
       <p class="lede">Judges ask three kinds of questions. Draw one, give a teammate 60 seconds to answer out loud, then rotate so everyone speaks.</p>
@@ -449,33 +452,34 @@ var CHECKS=[
   ["d5","Everyone has business attire ready"]]]
 ];
 
-/* ---------- tabs ---------- */
+/* ---------- section links ----------
+   All five sections are on one page. Each link at the top is a plain
+   in-page link to its section, so it works even if scripts are limited;
+   the script below only smooths the jump and highlights the current link. */
 var PAGES=["brief","focus","sources","pitch","drill"];
-function showPage(name){
-  var h=name;
-  if(!h){try{h=(location.hash||"").replace("#","")}catch(e){h=""}}
-  if(PAGES.indexOf(h)<0)h="brief";
-  PAGES.forEach(function(p){$("page-"+p).hidden=(p!==h)});
+function markActive(name){
   var links=document.querySelectorAll("nav.tabs a");
   for(var i=0;i<links.length;i++){
-    if(links[i].getAttribute("href")==="#"+h)links[i].setAttribute("aria-current","page");
+    if(links[i].getAttribute("href")==="#"+name)links[i].setAttribute("aria-current","page");
     else links[i].removeAttribute("aria-current");
   }
 }
-window.addEventListener("hashchange",function(){showPage();renderSources();window.scrollTo(0,0)});
-/* Switch tabs directly on click, so the tabs work even where the page
-   address cannot change (for example inside an embed or iframe). */
+function showPage(){markActive("brief")}
 document.addEventListener("click",function(e){
   var a=e.target.closest?e.target.closest('a[href^="#"]'):null;
   if(!a)return;
   var name=a.getAttribute("href").slice(1);
   if(PAGES.indexOf(name)<0)return;
-  e.preventDefault();
-  showPage(name);
-  renderSources();
-  try{history.replaceState(null,"","#"+name)}catch(err){}
-  try{window.scrollTo(0,0)}catch(err){}
+  var target=document.getElementById(name);
+  if(!target||!target.scrollIntoView)return;
+  try{target.scrollIntoView({block:"start"});e.preventDefault();markActive(name)}catch(err){}
 });
+try{
+  var io=new IntersectionObserver(function(entries){
+    entries.forEach(function(en){if(en.isIntersecting)markActive(en.target.id)});
+  },{rootMargin:"-30% 0px -60% 0px"});
+  PAGES.forEach(function(n){var el=document.getElementById(n);if(el)io.observe(el)});
+}catch(err){}
 
 /* ---------- dates ---------- */
 function daysTo(y,m,d){
