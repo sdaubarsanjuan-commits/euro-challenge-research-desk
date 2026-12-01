@@ -122,6 +122,7 @@ select{width:100%;padding:10px 12px;border:2px solid var(--ink);border-radius:6p
 .pill.official{color:var(--ink)}
 .pill.analysis{color:var(--teal)}
 .pill.contest{color:#7A5A00;background:var(--gold-wash)}
+.pill.ai{color:var(--teal);background:var(--surface)}
 .count{color:var(--muted);font-size:.9rem}
 
 /* planner */
@@ -401,9 +402,10 @@ var SOURCES=[
  {n:"Bruegel",t:"analysis",p:[2,3],d:"A Brussels think tank that publishes readable analysis of European economic policy. Treat it as expert opinion and note the author's argument.",u:"https://www.bruegel.org"},
  {n:"Your country's central bank and statistics office",t:"official",p:[2,3],d:"Every euro area country has both, usually with an English version of the site. Search the country name plus 'central bank' or 'national statistics office'. Its embassy in Washington is another good source.",u:null},
  {n:"Euro Challenge resources",t:"contest",p:[1,2,3],d:"Scoring rubrics, instructional videos on each part of the task, and country information from the competition organizers.",u:"https://www.euro-challenge.org/challenge-sheets/"},
+ {n:"Consensus",t:"ai",p:[3],d:"An AI-powered search engine for peer-reviewed research papers. Use it to find studies on whether policies like yours have worked in other countries. Open and cite the papers themselves, not the AI summary, and keep your policy idea your team's own.",u:"https://consensus.app/"},
  {n:"Past final-round presentations",t:"contest",p:[3],d:"Watch winning teams to see how they structured 15 minutes and handled questions. Learn from the structure and delivery. Do not reuse their policy ideas.",u:"https://www.euro-challenge.org/video-gallery"}
 ];
-var TYPE_LABEL={library:"Library database",official:"Official data",analysis:"Expert analysis",contest:"Competition"};
+var TYPE_LABEL={library:"Library database",official:"Official data",analysis:"Expert analysis",ai:"AI research tool",contest:"Competition"};
 
 var QUESTIONS={
  "Follow-up on your pitch":["What is the biggest risk if your policy does not work as planned?","Who in {c} would oppose your policy, and how would you answer them?","How would {c} pay for what you are proposing?","What evidence shows a policy like yours has worked somewhere else?","How long would it take to see results, and how would you measure them?","Which number in your presentation are you least sure about, and why?","Why did you choose {c} to illustrate this challenge instead of another country?"],
@@ -552,7 +554,7 @@ function chipRow(el,items,cur,cb){
 }
 function renderSources(){
   chipRow($("f-part"),[[0,"All parts"],[1,"1 · Euro area economy"],[2,"2 · Country and challenge"],[3,"3 · Policy"]],filt.part,function(v){filt.part=+v;renderSources()});
-  chipRow($("f-type"),[["all","All kinds"],["library","Library databases"],["official","Official data"],["analysis","Expert analysis"],["contest","Competition"]],filt.type,function(v){filt.type=v;renderSources()});
+  chipRow($("f-type"),[["all","All kinds"],["library","Library databases"],["official","Official data"],["analysis","Expert analysis"],["ai","AI research tools"],["contest","Competition"]],filt.type,function(v){filt.type=v;renderSources()});
   var list=SOURCES.filter(function(s){
     if(filt.part&&s.p.indexOf(filt.part)<0)return false;
     if(filt.type!=="all"&&s.t!==filt.type)return false;
