@@ -451,8 +451,9 @@ var CHECKS=[
 
 /* ---------- tabs ---------- */
 var PAGES=["brief","focus","sources","pitch","drill"];
-function showPage(){
-  var h=(location.hash||"").replace("#","");
+function showPage(name){
+  var h=name;
+  if(!h){try{h=(location.hash||"").replace("#","")}catch(e){h=""}}
   if(PAGES.indexOf(h)<0)h="brief";
   PAGES.forEach(function(p){$("page-"+p).hidden=(p!==h)});
   var links=document.querySelectorAll("nav.tabs a");
@@ -461,7 +462,20 @@ function showPage(){
     else links[i].removeAttribute("aria-current");
   }
 }
-window.addEventListener("hashchange",function(){showPage();window.scrollTo(0,0)});
+window.addEventListener("hashchange",function(){showPage();renderSources();window.scrollTo(0,0)});
+/* Switch tabs directly on click, so the tabs work even where the page
+   address cannot change (for example inside an embed or iframe). */
+document.addEventListener("click",function(e){
+  var a=e.target.closest?e.target.closest('a[href^="#"]'):null;
+  if(!a)return;
+  var name=a.getAttribute("href").slice(1);
+  if(PAGES.indexOf(name)<0)return;
+  e.preventDefault();
+  showPage(name);
+  renderSources();
+  try{history.replaceState(null,"","#"+name)}catch(err){}
+  try{window.scrollTo(0,0)}catch(err){}
+});
 
 /* ---------- dates ---------- */
 function daysTo(y,m,d){
@@ -609,7 +623,6 @@ $("glossary").innerHTML=GLOSSARY.map(function(g){return "<details><summary>"+g[0
 
 /* ---------- boot ---------- */
 renderDates();renderTopics();renderFocus();renderSources();renderSegs();renderChecks();renderCats();showPage();
-window.addEventListener("hashchange",function(){renderSources()});
 })();
 </script>
 </body>
